@@ -1,5 +1,5 @@
 /* ТІНЬ: Останнє світло — офлайн-кеш. Змініть VERSION, щоб гравці отримали оновлення. */
-const VERSION = 'shadow-v1.0.0';
+const VERSION = 'shadow-v1.0.1';
 const ASSETS = [
   './', './index.html', './style.css', './levels.js', './audio.js', './render.js', './game.js', './ui.js', './manifest.json',
   './assets/icons/icon-192.png', './assets/icons/icon-512.png', './assets/icons/icon-maskable-512.png', './assets/icons/apple-touch-icon.png',
