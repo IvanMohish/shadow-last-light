@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<title>ТІНЬ: Останнє світло</title>
+<meta name="claude:search" content="Атмосферна мобільна 2D-платформер гра українською мовою про маленького мандрівника з магічним ліхтарем. Гравець проходить десять рівнів у лісі, храмі та крижаному королівстві, розганяє тіні світлом, розв'язує головоломки з дзеркалами й перемагає босів. Темне фентезі в синьо-фіолетових тонах, схоже на інді-ігри на кшталт Limbo чи Ori.">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="description" content="Атмосферна мобільна гра-платформер: поверни світло у світ, поглинутий мороком.">
+<meta name="theme-color" content="#07061a">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="ТІНЬ">
+<meta name="format-detection" content="telephone=no">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/png" sizes="192x192" href="assets/icons/icon-192.png">
+<link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<canvas id="game" aria-label="Ігрове поле"></canvas>
+
+<!-- ВСТУП -->
+<section class="screen" id="scr-intro">
+  <div class="intro-text" id="intro-text"></div>
+  <button class="btn ghost skip" id="intro-skip">Пропустити ›</button>
+</section>
+
+<!-- ГОЛОВНЕ МЕНЮ -->
+<section class="screen" id="scr-menu">
+  <div class="menu-wrap">
+    <div class="logo">
+      <h1>ТІНЬ</h1>
+      <p>Останнє світло</p>
+    </div>
+    <nav class="menu-btns">
+      <button class="btn primary" id="btn-play">Грати</button>
+      <button class="btn" id="btn-continue">Продовжити</button>
+      <div class="menu-row">
+        <button class="btn small" id="btn-shop">Магазин</button>
+        <button class="btn small" id="btn-collection">Колекція</button>
+        <button class="btn small" id="btn-achievements">Досягнення</button>
+      </div>
+      <button class="btn small" id="btn-settings">Налаштування</button>
+      <button class="btn small install" id="btn-install" hidden>Встановити на телефон</button>
+    </nav>
+    <div class="wallet-badge"><i class="ico-crystal"></i><span id="menu-wallet">0</span></div>
+  </div>
+</section>
+
+<!-- ВИБІР СВІТУ ТА РІВНЯ -->
+<section class="screen panel-screen" id="scr-worlds">
+  <header class="bar">
+    <button class="btn icon" data-back="menu" aria-label="Назад">‹</button>
+    <h2>Мапа світів</h2>
+    <div class="wallet-badge"><i class="ico-crystal"></i><span class="wallet-val">0</span></div>
+  </header>
+  <div class="worlds" id="worlds"></div>
+</section>
+
+<!-- МАГАЗИН -->
+<section class="screen panel-screen" id="scr-shop">
+  <header class="bar">
+    <button class="btn icon" data-back="menu" aria-label="Назад">‹</button>
+    <h2>Магазин світла</h2>
+    <div class="wallet-badge"><i class="ico-crystal"></i><span class="wallet-val">0</span></div>
+  </header>
+  <div class="tabs" id="shop-tabs">
+    <button class="tab on" data-tab="up">Покращення</button>
+    <button class="tab" data-tab="ab">Здібності</button>
+    <button class="tab" data-tab="sk">Скіни</button>
+  </div>
+  <div class="shop-list" id="shop-list"></div>
+</section>
+
+<!-- КОЛЕКЦІЯ АРТЕФАКТІВ -->
+<section class="screen panel-screen" id="scr-collection">
+  <header class="bar">
+    <button class="btn icon" data-back="menu" aria-label="Назад">‹</button>
+    <h2>Колекція артефактів</h2>
+    <span class="count" id="art-count">0/10</span>
+  </header>
+  <p class="hint">Кожен знайдений артефакт назавжди збільшує радіус світла ліхтаря.</p>
+  <div class="art-grid" id="art-grid"></div>
+  <div class="art-detail" id="art-detail"></div>
+</section>
+
+<!-- ДОСЯГНЕННЯ -->
+<section class="screen panel-screen" id="scr-achievements">
+  <header class="bar">
+    <button class="btn icon" data-back="menu" aria-label="Назад">‹</button>
+    <h2>Досягнення</h2>
+    <span class="count" id="ach-count">0/12</span>
+  </header>
+  <div class="ach-list" id="ach-list"></div>
+</section>
+
+<!-- НАЛАШТУВАННЯ -->
+<section class="screen panel-screen" id="scr-settings">
+  <header class="bar">
+    <button class="btn icon" id="settings-back" aria-label="Назад">‹</button>
+    <h2>Налаштування</h2>
+    <span></span>
+  </header>
+  <div class="settings">
+    <label class="toggle"><span>Звукові ефекти</span><input type="checkbox" id="set-sfx"><i></i></label>
+    <label class="toggle"><span>Музика</span><input type="checkbox" id="set-music"><i></i></label>
+    <label class="toggle"><span>Вібрація (Android)</span><input type="checkbox" id="set-vibro"><i></i></label>
+    <label class="toggle"><span>Висока якість графіки</span><input type="checkbox" id="set-quality"><i></i></label>
+    <label class="toggle"><span>Кнопки для лівші</span><input type="checkbox" id="set-lefty"><i></i></label>
+    <div class="set-row">
+      <button class="btn small" id="set-intro">Переглянути вступ</button>
+      <button class="btn small" id="set-howto">Як встановити на телефон</button>
+      <button class="btn small danger" id="set-reset">Скинути прогрес</button>
+    </div>
+    <p class="keys">Клавіатура: ← → / A D — рух · Пробіл / W / ↑ — стрибок · J / X — ліхтар · E / C — взаємодія · K / Shift — ривок · Esc / P — пауза</p>
+  </div>
+</section>
+
+<!-- HUD -->
+<div id="hud" hidden>
+  <div class="hud-left">
+    <div class="hearts" id="hud-hearts"></div>
+    <div class="energy"><div class="energy-fill" id="hud-energy"></div></div>
+  </div>
+  <div class="hud-center">
+    <div class="level-name" id="hud-level"></div>
+    <div class="boss-bar" id="boss-bar" hidden><span id="boss-name"></span><div class="boss-track"><div class="boss-fill" id="boss-fill"></div></div></div>
+  </div>
+  <div class="hud-right">
+    <div class="wallet-badge"><i class="ico-crystal"></i><span id="hud-crystals">0</span></div>
+    <button class="btn icon pause-btn" id="btn-pause" aria-label="Пауза">❚❚</button>
+  </div>
+</div>
+<div id="toast" class="toast"></div>
+<div id="signbox" class="signbox" hidden></div>
+
+<!-- СЕНСОРНЕ КЕРУВАННЯ -->
+<div id="touch" hidden>
+  <div class="stick-zone" id="stick-zone">
+    <div class="stick" id="stick"><div class="knob" id="knob"></div></div>
+  </div>
+  <div class="tbtns" id="tbtns">
+    <button class="tbtn t-dash" id="t-dash" hidden aria-label="Ривок"><svg viewBox="0 0 24 24"><path d="M3 12h11M10 6l6 6-6 6M18 5v14"/></svg></button>
+    <button class="tbtn t-act" id="t-act" aria-label="Взаємодія"><svg viewBox="0 0 24 24"><path d="M8 13V5.5a1.5 1.5 0 013 0V12m0-1V4a1.5 1.5 0 013 0v7m0-.5V6a1.5 1.5 0 013 0v8c0 4-2.5 7-6.5 7-3 0-4.5-1.5-6-4l-2.2-3.6a1.5 1.5 0 012.5-1.6L8 13"/></svg></button>
+    <button class="tbtn t-light" id="t-light" aria-label="Ліхтар"><svg viewBox="0 0 24 24"><path d="M12 2v4M12 18v4M2 12h4M18 12h4M5 5l2.8 2.8M16.2 16.2L19 19M5 19l2.8-2.8M16.2 7.8L19 5"/><circle cx="12" cy="12" r="3.2"/></svg></button>
+    <button class="tbtn t-jump" id="t-jump" aria-label="Стрибок"><svg viewBox="0 0 24 24"><path d="M12 20V6M6 11l6-6 6 6"/></svg></button>
+  </div>
+</div>
+
+<!-- ПАУЗА -->
+<section class="screen modal" id="scr-pause">
+  <div class="card">
+    <h2>Пауза</h2>
+    <div class="pause-stats" id="pause-stats"></div>
+    <button class="btn primary" id="p-resume">Продовжити</button>
+    <button class="btn" id="p-restart">Почати рівень заново</button>
+    <div class="menu-row">
+      <button class="btn small" id="p-sound">Звук: увімк.</button>
+      <button class="btn small" id="p-music">Музика: увімк.</button>
+    </div>
+    <button class="btn small" id="p-map">Вийти на мапу</button>
+  </div>
+</section>
+
+<!-- ПЕРЕМОГА -->
+<section class="screen modal" id="scr-win">
+  <div class="card win">
+    <h2 id="win-title">Світло повернулося!</h2>
+    <p class="sub" id="win-sub"></p>
+    <div class="results" id="win-results"></div>
+    <button class="btn primary" id="w-next">Далі</button>
+    <div class="menu-row">
+      <button class="btn small" id="w-retry">Повторити</button>
+      <button class="btn small" id="w-map">Мапа</button>
+      <button class="btn small" id="w-shop">Магазин</button>
+    </div>
+  </div>
+</section>
+
+<!-- ПОРАЗКА -->
+<section class="screen modal" id="scr-lose">
+  <div class="card lose">
+    <h2>Морок поглинув світло…</h2>
+    <p class="sub" id="lose-sub">Але ліхтар ще жевріє. Спробуй знову.</p>
+    <button class="btn primary" id="l-checkpoint">З контрольної точки</button>
+    <button class="btn" id="l-restart">Почати рівень заново</button>
+    <button class="btn small" id="l-map">Вийти на мапу</button>
+  </div>
+</section>
+
+<!-- ДІАЛОГ -->
+<section class="screen modal" id="scr-dialog">
+  <div class="card">
+    <h2 id="dlg-title"></h2>
+    <div class="dlg-body" id="dlg-body"></div>
+    <div class="menu-row" id="dlg-btns"></div>
+  </div>
+</section>
+
+<div id="rotate" class="rotate" hidden>
+  <div class="phone"></div>
+  <p>Поверніть телефон горизонтально — так грати найзручніше.</p>
+  <button class="btn small" id="rotate-ok">Грати так</button>
+</div>
+
+<div id="loading" class="loading"><div class="ring"></div><p>Запалюємо ліхтар…</p></div>
+
+<script src="levels.js"></script>
+<script src="audio.js"></script>
+<script src="render.js"></script>
+<script src="game.js"></script>
+<script src="ui.js"></script>
+</body>
+</html>
